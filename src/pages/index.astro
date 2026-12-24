@@ -9,9 +9,11 @@ const clinic = {
   state: "Uttar Pradesh",
   pincode: "250004",
   phone2: "918392869092", // dusra number, 91 + 10 digit
+  siteUrl: "", // website live hone ke baad poora link, jaise "https://rehabics.in" (aakhir mein / nahi)
+  // [din (dikhne wala), samay (dikhne wala), din (Google ke liye), khulne ka samay, band hone ka samay]
   timings: [
-    ["Sunday to Tuesday", "9:00 AM – 6:00 PM"],
-    ["Wednesday to Saturday", "5:00 PM – 9:00 PM"],
+    ["Sunday to Tuesday", "9:00 AM – 6:00 PM", ["Sunday", "Monday", "Tuesday"], "09:00", "18:00"],
+    ["Wednesday to Saturday", "5:00 PM – 9:00 PM", ["Wednesday", "Thursday", "Friday", "Saturday"], "17:00", "21:00"],
   ],
   doctor: "Dr. Shruti Goyal",
   qualification: "BPT, MPT (Neuro),COMT",
@@ -51,9 +53,9 @@ const stats = [
 // [naam, short text, photo file, icon, "Read more" ka text]
 const services = [
   ["Musculoskeletal Physiotherapy", "Care for joint, muscle, back and neck pain.", "musculo.jpg", "🦴",
-   "We check how you move, then plan hands-on care and gradual strengthening exercises."],
+   "For back pain and sciatica, neck pain and cervical spondylosis, knee and joint pain and frozen shoulder. We check how you move, then plan hands-on care and gradual strengthening exercises."],
   ["Neuro Rehabilitation", "Movement and balance training after stroke and nerve conditions.", "neuro.jpg", "🧠",
-   "Practice of walking, balance and daily tasks at a pace that suits you."],
+   "For stroke, paralysis, nerve and spinal cord conditions. Practice of walking, balance and daily tasks at a pace that suits you."],
   ["Sports Injury", "A safe, step-by-step return to your sport.", "sports.jpg", "⚽",
    "Work on strength, flexibility and control before you get back to full activity."],
   ["Home Physiotherapy", "Treatment at your home in Meerut.", "home.jpg", "🏠",
@@ -61,11 +63,11 @@ const services = [
   ["Geriatric Physiotherapy", "Strength, balance and independence for older adults.", "geriatric.jpg", "🧓",
    "Gentle exercises that support daily activities and help reduce the risk of falls."],
   ["Post-surgery Rehab", "Guided recovery after your operation.", "surgery.jpg", "🩺",
-   "We follow your surgeon's advice and increase activity step by step."],
+   "After fractures, joint replacements and other operations. We follow your surgeon's advice and increase activity step by step."],
   ["Pediatric Physiotherapy", "Gentle, play-based care for infants and children.", "pediatric.jpg", "👶",
    "Support for developmental delay, cerebral palsy, posture and movement problems, using child-friendly exercises with parents involved."],
   ["Women's Health Physiotherapy", "Specialised care for women before and after childbirth.", "women.jpg", "🤰",
-   "A branch of physiotherapy linked to obstetrics and gynaecology. It supports women through pregnancy (antenatal) and recovery after delivery (postnatal)."],
+   "A branch of physiotherapy linked to obstetrics and gynaecology. It supports women through pregnancy (antenatal), including back and pelvic pain, and recovery after delivery (postnatal)."],
 ];
 
 // [naam, icon, short text]
@@ -109,34 +111,76 @@ const whatsapp = `https://wa.me/${clinic.phone}?text=${encodeURIComponent("Hello
 const map = `https://www.google.com/maps?q=${encodeURIComponent(clinic.mapQuery || clinic.address)}&output=embed`;
 const initials = clinic.doctor.replace("Dr. ", "").split(" ").map((w) => w[0]).join("");
 
-const schema = {
+const url = clinic.siteUrl;
+const logoUrl = `${url}/logo.png`;
+const areas = ["Meerut", "Jagriti Vihar", "Shastri Nagar", "Garh Road", "Delhi Road", "Pallavpuram", "Modipuram", "Kanker Khera"];
+const hasUrl = Boolean(url);
+const clinicSchema = {
   "@context": "https://schema.org",
   "@type": "Physiotherapy",
+  "@id": `${url}/#clinic`,
   name: clinic.name,
+  description: `Physiotherapy and rehabilitation clinic in ${clinic.city}, ${clinic.state}: neuro rehabilitation, sports injury, post-surgery, musculoskeletal, geriatric, pediatric and women's health physiotherapy.`,
+  medicalSpecialty: "Physiotherapy",
+  ...(hasUrl ? { url, image: logoUrl, logo: logoUrl } : {}),
   address: { "@type": "PostalAddress", streetAddress: clinic.address, addressLocality: clinic.city, addressRegion: clinic.state, postalCode: clinic.pincode, addressCountry: "IN" },
   telephone: [`+${clinic.phone}`, `+${clinic.phone2}`],
+  areaServed: areas.map((a) => ({ "@type": "Place", name: `${a}, ${clinic.city}` })),
+  openingHoursSpecification: clinic.timings.map(([, , days, opens, closes]: any) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: days, opens, closes })),
+  hasOfferCatalog: { "@type": "OfferCatalog", name: "Physiotherapy services", itemListElement: services.map(([n, t]) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: n, description: t } })) },
+  founder: { "@type": "Person", name: clinic.doctor },
   sameAs: [clinic.googleProfile],
   ...(clinic.googleRating && clinic.googleCount
     ? { aggregateRating: { "@type": "AggregateRating", ratingValue: clinic.googleRating, reviewCount: clinic.googleCount } }
     : {}),
 };
+const doctorSchema = {
+  "@context": "https://schema.org",
+  "@type": "Physician",
+  name: clinic.doctor,
+  jobTitle: "Physiotherapist",
+  medicalSpecialty: "Physiotherapy",
+  alumniOf: { "@type": "CollegeOrUniversity", name: "Swami Vivekanand Subharti University, Meerut" },
+  worksFor: { "@id": `${url}/#clinic` },
+};
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+};
+const schemas = [clinicSchema, doctorSchema, faqSchema];
 const directions = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(clinic.mapQuery || clinic.name + " " + clinic.address)}`;
-const title = `${clinic.name} | Physiotherapy in ${clinic.city}`;
-const description = `${clinic.name} in ${clinic.city}: physiotherapy for back, neck, knee and joint pain, sports injury and rehab. Book an appointment.`;
+const title = `Physiotherapy in ${clinic.city} | ${clinic.name}`;
+const description = `Physiotherapy clinic in ${clinic.city}: neuro rehab, back pain, sports injury, post-surgery, pediatric and women's health physio. ${clinic.doctor}, MPT (Neuro).`;
+const keywords = "physiotherapy in Meerut, physiotherapist in Meerut, physiotherapy clinic Meerut, physiotherapy near me, neuro physiotherapy Meerut, stroke rehabilitation Meerut, back pain treatment Meerut, sports injury physiotherapy Meerut, post surgery rehabilitation Meerut, pediatric physiotherapy Meerut, women's health physiotherapy Meerut, pregnancy physiotherapy Meerut, home physiotherapy Meerut, Jagriti Vihar physiotherapy, Dr Shruti Goyal physiotherapist, Rehabics";
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0369a1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="keywords" content={keywords} />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="author" content={clinic.name} />
+    <meta name="geo.region" content="IN-UP" />
+    <meta name="geo.placename" content={clinic.city} />
+    {hasUrl && <link rel="canonical" href={`${url}/`} />}
+    <link rel="icon" href="/logo.png" type="image/png" />
+    <meta property="og:site_name" content={clinic.name} />
+    <meta property="og:locale" content="en_IN" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+    {hasUrl && <meta property="og:url" content={`${url}/`} />}
+    {hasUrl && <meta property="og:image" content={logoUrl} />}
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {schemas.map((x) => <script is:inline type="application/ld+json" set:html={JSON.stringify(x)} />)}
   </head>
   <body>
     <div class="topbar"><span>📍 {clinic.address}</span><a href={tel}>📞 +91 {clinic.phone.slice(2, 7)} {clinic.phone.slice(7)}</a></div>
@@ -259,7 +303,7 @@ const description = `${clinic.name} in ${clinic.city}: physiotherapy for back, n
         <h2>Visit our clinic</h2>
         <ul class="clist">
           <li><span class="ci" aria-hidden="true">📍</span><div><strong>Address</strong><span>{clinic.name}</span><span>{fullAddress}</span></div></li>
-          <li><span class="ci" aria-hidden="true">🕘</span><div><strong>Clinic timings</strong>{clinic.timings.map(([d, t]) => <span><b>{d}:</b> <span class="nw">{t}</span></span>)}</div></li>
+          <li><span class="ci" aria-hidden="true">🕘</span><div><strong>Clinic timings</strong>{clinic.timings.map(([d, t]: any) => <span><b>{d}:</b> <span class="nw">{t}</span></span>)}</div></li>
           <li><span class="ci" aria-hidden="true">📞</span><div><strong>Call for appointments</strong><a href={tel}>{fmt(clinic.phone)}</a><a href={`tel:+${clinic.phone2}`}>{fmt(clinic.phone2)}</a></div></li>
         </ul>
         <a class="btn" href={directions} target="_blank" rel="noopener">Get directions</a>
@@ -270,6 +314,7 @@ const description = `${clinic.name} in ${clinic.city}: physiotherapy for back, n
 
     <footer>
       <p class="flinks"><a href="#services">Services</a> · <a href="#doctor">Doctor</a> · <a href={clinic.googleProfile}>Google</a> · <a href="#contact">Contact</a></p>
+      <p class="areas-foot">Physiotherapy in {areas.join(" · ")}, {clinic.state}</p>
       <p>© {new Date().getFullYear()} {clinic.name}, {clinic.city}</p>
       <p>Details you type in the form go to us through WhatsApp. This website does not store them.</p>
     </footer>
@@ -364,6 +409,7 @@ if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   .tl { list-style: none; margin: 0; padding: 0; border-left: 3px solid var(--mint); }
   .tl li { padding: 6px 0 6px 16px; display: grid; }
   .tl span { color: #475569; font-size: .95rem; }
+  .areas-foot { opacity: .75; font-size: .85rem; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chips span { padding: 7px 14px; border-radius: 999px; background: var(--mint); color: var(--teal); font-weight: 600; font-size: .92rem; }
   .stars { color: #f59e0b; letter-spacing: 2px; }
