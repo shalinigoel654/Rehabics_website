@@ -6,7 +6,13 @@ const clinic = {
   address: "S-26/3 Jagriti Vihar near Community Hall, Meerut",
   mapQuery: "", // "latitude,longitude" yahan paste karo
   phone: "917618483365", // 91 + 10 digit number, bina space ke
-  timings: "Mon-Sat, 9 AM - 8 PM",
+  state: "Uttar Pradesh",
+  pincode: "250004",
+  phone2: "918392869092", // dusra number, 91 + 10 digit
+  timings: [
+    ["Sunday to Tuesday", "9:00 AM – 6:00 PM"],
+    ["Wednesday to Saturday", "5:00 PM – 9:00 PM"],
+  ],
   doctor: "Dr. Shruti Goyal",
   qualification: "BPT, MPT (Neuro),COMT",
   photo: "", // photo public folder mein rakho, phir likho "/doctor.jpg"
@@ -16,6 +22,8 @@ const clinic = {
   googleRating: "", // asli rating, jaise "4.9" (khali rakho to nahi dikhegi)
   googleCount: "", // asli reviews ki ginti, jaise "38"
 };
+
+const fmt = (n: string) => `+91 ${n.slice(2, 7)} ${n.slice(7)}`;
 
 const doctorBio = [
   "Dr. Shruti Goyal is a physiotherapist with around five years of experience in the field. She completed her BPT and her MPT in Neurology from Swami Vivekanand Subharti University, Meerut.",
@@ -85,7 +93,7 @@ const faqs = [
   ["How is my treatment plan decided?", "We first assess you in detail, then choose the therapy methods that suit your condition and goals."],
   ["How long is one session?", "Most sessions take 30 to 60 minutes, depending on your condition and plan."],
   ["Which physiotherapy services do you offer?", `${clinic.name} offers ${services.map(([s]) => s).join(", ")}.`],
-  ["How can I book an appointment?", `Call us on +${clinic.phone} or use the Book appointment button on this page.`],
+  ["How can I book an appointment?", `Call us on ${fmt(clinic.phone)} or ${fmt(clinic.phone2)}, or use the Book appointment button on this page.`],
   ["How do I choose a good physiotherapy clinic in Meerut?", "Check the physiotherapist's qualification and experience, read patient reviews, ask people you trust and see whether the plan is made for you."],
 ];
 
@@ -96,6 +104,7 @@ const stories: { text: string; name: string; stars?: number }[] = [
 ];
 
 const tel = `tel:+${clinic.phone}`;
+const fullAddress = `${clinic.address}, ${clinic.state} – ${clinic.pincode}`;
 const whatsapp = `https://wa.me/${clinic.phone}?text=${encodeURIComponent("Hello, I want to book an appointment")}`;
 const map = `https://www.google.com/maps?q=${encodeURIComponent(clinic.mapQuery || clinic.address)}&output=embed`;
 const initials = clinic.doctor.replace("Dr. ", "").split(" ").map((w) => w[0]).join("");
@@ -104,8 +113,8 @@ const schema = {
   "@context": "https://schema.org",
   "@type": "Physiotherapy",
   name: clinic.name,
-  address: { "@type": "PostalAddress", streetAddress: clinic.address, addressLocality: clinic.city, addressCountry: "IN" },
-  telephone: `+${clinic.phone}`,
+  address: { "@type": "PostalAddress", streetAddress: clinic.address, addressLocality: clinic.city, addressRegion: clinic.state, postalCode: clinic.pincode, addressCountry: "IN" },
+  telephone: [`+${clinic.phone}`, `+${clinic.phone2}`],
   sameAs: [clinic.googleProfile],
   ...(clinic.googleRating && clinic.googleCount
     ? { aggregateRating: { "@type": "AggregateRating", ratingValue: clinic.googleRating, reviewCount: clinic.googleCount } }
@@ -244,12 +253,16 @@ const description = `${clinic.name} in ${clinic.city}: physiotherapy for back, n
     </section>
 
     <section id="contact" class="contact">
-      <div>
-        <h2>Visit us</h2>
-        <p><strong>Address</strong><br />{clinic.address}</p>
-        <p><strong>Timings</strong><br />{clinic.timings}</p>
-        <p><strong>Phone</strong><br /><a href={tel}>+{clinic.phone}</a></p>
+      <div class="cinfo">
+        <p class="eyebrow">Contact</p>
+        <h2>Visit our clinic</h2>
+        <ul class="clist">
+          <li><span class="ci" aria-hidden="true">📍</span><div><strong>Address</strong><span>{clinic.name}</span><span>{fullAddress}</span></div></li>
+          <li><span class="ci" aria-hidden="true">🕘</span><div><strong>Clinic timings</strong>{clinic.timings.map(([d, t]) => <span><b>{d}:</b> {t}</span>)}</div></li>
+          <li><span class="ci" aria-hidden="true">📞</span><div><strong>Call for appointments</strong><a href={tel}>{fmt(clinic.phone)}</a><a href={`tel:+${clinic.phone2}`}>{fmt(clinic.phone2)}</a></div></li>
+        </ul>
         <a class="btn" href={directions} target="_blank" rel="noopener">Get directions</a>
+        <a class="btn ghost" href={tel}>Call now</a>
       </div>
       <iframe title="Clinic location on map" src={map} loading="lazy"></iframe>
     </section>
@@ -358,6 +371,13 @@ if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   .revbtns { margin-top: 26px; }
   .flinks a { color: #bae6fd; }
   .contact .btn { margin-top: 6px; }
+  .clist { list-style: none; margin: 18px 0 14px; padding: 0; display: grid; gap: 14px; }
+  .clist li { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+  .ci { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--mint); font-size: 1.15rem; }
+  .clist div { display: grid; gap: 2px; }
+  .clist strong { color: var(--coral); font-size: .95rem; }
+  .clist span, .clist a { color: #334155; font-size: .97rem; }
+  .clist a { font-weight: 600; text-decoration: none; }
   .lead { font-size: 1.15rem; max-width: 34rem; }
   .eyebrow { margin: 0 0 8px; color: var(--teal); font-weight: 700; }
   form { display: grid; gap: 12px; padding: 28px; border-radius: 20px; background: #fff; box-shadow: 0 16px 40px rgba(15, 107, 99, .15); scroll-margin-top: 90px; }
