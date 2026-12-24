@@ -1,19 +1,44 @@
 ---
 // ===== apni details badlo =====
 const clinic = {
-  name: "Rehabics Physiotherapy Clinic",
+  name: "Rehabics Physiotherapy & Rehabilitation Clinic",
   city: "Meerut",
-  address: "S26/3 Jagriti Vihar near Community Hall, Meerut",
+  address: "S-26/3 Jagriti Vihar near Community Hall, Meerut",
   mapQuery: "", // "latitude,longitude" yahan paste karo
   phone: "917618483365", // 91 + 10 digit number, bina space ke
   timings: "Mon-Sat, 9 AM - 8 PM",
   doctor: "Dr. Shruti Goyal",
-  qualification: "BPT, MPT (Neuro), MIAP, CMMT, CKMT",
-  experience: "5 years of experience in the physiotherapy field",
-  hospitals: "Has served as a physiotherapist at Subharti Hospital and Lokpriya Hospital.",
+  qualification: "BPT, MPT (Neuro),COMT",
   photo: "", // photo public folder mein rakho, phir likho "/doctor.jpg"
-  reviewLink: "", // Google Business Profile ka review link
+  // ---- Google Business Profile ----
+  googleProfile: "https://share.google/WQAuA70mSWHCgfaY0", // profile / reviews dekhne ka link
+  googleWriteReview: "", // "Ask for reviews" wala link (g.page/r/.../review) yahan paste karo
+  googleRating: "", // asli rating, jaise "4.9" (khali rakho to nahi dikhegi)
+  googleCount: "", // asli reviews ki ginti, jaise "38"
 };
+
+const doctorBio = [
+  "Dr. Shruti Goyal is a physiotherapist with around five years of experience in the field. She completed her BPT and her MPT in Neurology from Swami Vivekanand Subharti University, Meerut.",
+  "She has worked as a consultant physiotherapist at Lokpriya Hospital and Subharti Hospital, Meerut, where she treated patients with a wide range of neurological, orthopaedic and post-operative conditions.",
+  "Her approach is simple: assess carefully, explain the problem clearly and build a plan that suits the patient's condition, age and daily needs.",
+];
+const education = [
+  ["BPT", "Bachelor of Physiotherapy, Swami Vivekanand Subharti University, Meerut"],
+  ["MPT (Neuro)", "Master of Physiotherapy in Neurology, Swami Vivekanand Subharti University, Meerut"],
+  ["Certifications", "COMT"],
+];
+const experienceList = [
+  ["Consultant Physiotherapist", "Subharti Hospital, Meerut"],
+  ["Consultant Physiotherapist", "Lokpriya Hospital, Meerut"],
+];
+const focus = ["Neuro rehabilitation", "Sports injury", "Post-surgery rehab", "Musculoskeletal pain", "Geriatric care", "Pediatric care", "Women's health (antenatal and postnatal)"];
+
+const stats = [
+  ["5+", "Years of experience"],
+  ["MPT", "Neurology specialist"],
+  ["8", "Treatment areas"],
+  ["8", "Therapy methods"],
+];
 
 // [naam, short text, photo file, icon, "Read more" ka text]
 const services = [
@@ -29,6 +54,10 @@ const services = [
    "Gentle exercises that support daily activities and help reduce the risk of falls."],
   ["Post-surgery Rehab", "Guided recovery after your operation.", "surgery.jpg", "🩺",
    "We follow your surgeon's advice and increase activity step by step."],
+  ["Pediatric Physiotherapy", "Gentle, play-based care for infants and children.", "pediatric.jpg", "👶",
+   "Support for developmental delay, cerebral palsy, posture and movement problems, using child-friendly exercises with parents involved."],
+  ["Women's Health Physiotherapy", "Specialised care for women before and after childbirth.", "women.jpg", "🤰",
+   "A branch of physiotherapy linked to obstetrics and gynaecology. It supports women through pregnancy (antenatal) and recovery after delivery (postnatal)."],
 ];
 
 // [naam, icon, short text]
@@ -61,8 +90,9 @@ const faqs = [
 ];
 
 // Sirf asli patients ke reviews, unki permission ke saath
-const stories: { text: string; name: string }[] = [
-  // { text: "Patient ke apne shabd", name: "Patient ka naam" },
+// Google par aaye asli reviews yahan copy karo (patient ka naam jaisa Google par hai)
+const stories: { text: string; name: string; stars?: number }[] = [
+  // { text: "Review ka text yahan", name: "Patient ka naam", stars: 5 },
 ];
 
 const tel = `tel:+${clinic.phone}`;
@@ -76,7 +106,12 @@ const schema = {
   name: clinic.name,
   address: { "@type": "PostalAddress", streetAddress: clinic.address, addressLocality: clinic.city, addressCountry: "IN" },
   telephone: `+${clinic.phone}`,
+  sameAs: [clinic.googleProfile],
+  ...(clinic.googleRating && clinic.googleCount
+    ? { aggregateRating: { "@type": "AggregateRating", ratingValue: clinic.googleRating, reviewCount: clinic.googleCount } }
+    : {}),
 };
+const directions = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(clinic.mapQuery || clinic.name + " " + clinic.address)}`;
 const title = `${clinic.name} | Physiotherapy in ${clinic.city}`;
 const description = `${clinic.name} in ${clinic.city}: physiotherapy for back, neck, knee and joint pain, sports injury and rehab. Book an appointment.`;
 ---
@@ -96,7 +131,7 @@ const description = `${clinic.name} in ${clinic.city}: physiotherapy for back, n
   <body>
     <div class="topbar"><span>📍 {clinic.address}</span><a href={tel}>📞 +91 {clinic.phone.slice(2, 7)} {clinic.phone.slice(7)}</a></div>
     <nav>
-      <a class="brand" href="#top"><span class="mark">R</span><span class="bname"><b>Rehabics</b><small>Physiotherapy &amp; Rehabilitation Clinic</small></span></a>
+      <a class="brand" href="#top"><img class="logo" src="/logo.png" alt="Rehabics logo" width="48" height="57" /><span class="bname"><b>Rehabics</b><small>Physiotherapy &amp; Rehabilitation Clinic</small></span></a>
       <div class="links">
         <a href="#services">Services</a>
         <a href="#doctor">Doctor</a>
@@ -109,9 +144,14 @@ const description = `${clinic.name} in ${clinic.city}: physiotherapy for back, n
       <div>
         <p class="badge">Physiotherapy Clinic in {clinic.city}</p>
         <h1><span class="h1a">Move better.</span><span id="rotator" aria-live="off">Live with more comfort.</span></h1>
-        <p class="lead">One-to-one care for back pain, joint pain, injury and post-surgery recovery. We find the cause, build a plan around you and guide you step by step back to your daily life.</p>
+        <p class="lead">Specialist physiotherapy and rehabilitation in Meerut for neuro, sports, post-surgery, musculoskeletal and elderly care, led by an MPT (Neuro) physiotherapist with 5 years of experience.</p>
         <a class="btn" href="#book">Book appointment</a>
         <a class="btn ghost" href={tel}>Call now</a>
+        <ul class="trust">
+          <li>✔ MPT (Neuro) physiotherapist</li>
+          <li>✔ Personal assessment</li>
+          <li>✔ Individual treatment plan</li>
+        </ul>
       </div>
       <form id="book" data-phone={clinic.phone}>
         <h2>Request an appointment</h2>
@@ -127,6 +167,10 @@ const description = `${clinic.name} in ${clinic.city}: physiotherapy for back, n
         <small>Opens WhatsApp with your message. The visit is confirmed only after our reply.</small>
       </form>
     </header>
+
+    <div class="stats">
+      {stats.map(([n, l]) => <div><b>{n}</b><span>{l}</span></div>)}
+    </div>
 
     <section id="services">
       <p class="eyebrow">What we treat</p>
@@ -171,30 +215,28 @@ const description = `${clinic.name} in ${clinic.city}: physiotherapy for back, n
       </div>
     </section>
 
-    <section id="doctor" class="doctor">
-      {clinic.photo ? <img src={clinic.photo} alt={clinic.doctor} /> : <div class="avatar">{initials}</div>}
-      <div>
-        <p class="eyebrow">Meet your physiotherapist</p>
-        <h2>{clinic.doctor}</h2>
-        <p class="quals">{clinic.qualification}</p>
-        <ul class="facts">
-          <li>🏅 {clinic.experience}</li>
-          <li>🏥 {clinic.hospitals}</li>
-        </ul>
-        <a class="btn" href={whatsapp}>Talk to us</a>
-        {clinic.reviewLink && <a class="btn ghost" href={clinic.reviewLink}>Google reviews</a>}
+    <section id="doctor" class="docsec">
+      <p class="eyebrow">Meet your physiotherapist</p>
+      <div class="doc">
+        <div class="docside">
+          {clinic.photo ? <img src={clinic.photo} alt={clinic.doctor} /> : <div class="avatar">{initials}</div>}
+          <h2>{clinic.doctor}</h2>
+          <p class="quals">{clinic.qualification}</p>
+          <p class="role">Physiotherapist, {clinic.name}</p>
+          <a class="btn" href={whatsapp}>Book with Dr. Shruti</a>
+        </div>
+        <div class="docmain">
+          <h3>About</h3>
+          {doctorBio.map((p) => <p>{p}</p>)}
+          <h3>Education and certifications</h3>
+          <ul class="tl">{education.map(([a, b]) => <li><b>{a}</b><span>{b}</span></li>)}</ul>
+          <h3>Experience</h3>
+          <ul class="tl">{experienceList.map(([a, b]) => <li><b>{a}</b><span>{b}</span></li>)}</ul>
+          <h3>Areas of practice</h3>
+          <div class="chips">{focus.map((f) => <span>{f}</span>)}</div>
+        </div>
       </div>
     </section>
-
-    {stories.length > 0 && (
-      <section class="tint">
-        <p class="eyebrow">In their words</p>
-        <h2>Recovery stories</h2>
-        <div class="grid">
-          {stories.map((s) => (<article><p>"{s.text}"</p><h3>{s.name}</h3></article>))}
-        </div>
-      </section>
-    )}
 
     <section class="faq">
       <h2>Frequently asked questions</h2>
@@ -207,15 +249,17 @@ const description = `${clinic.name} in ${clinic.city}: physiotherapy for back, n
         <p><strong>Address</strong><br />{clinic.address}</p>
         <p><strong>Timings</strong><br />{clinic.timings}</p>
         <p><strong>Phone</strong><br /><a href={tel}>+{clinic.phone}</a></p>
+        <a class="btn" href={directions} target="_blank" rel="noopener">Get directions</a>
       </div>
       <iframe title="Clinic location on map" src={map} loading="lazy"></iframe>
     </section>
 
     <footer>
+      <p class="flinks"><a href="#services">Services</a> · <a href="#doctor">Doctor</a> · <a href={clinic.googleProfile}>Google</a> · <a href="#contact">Contact</a></p>
       <p>© {new Date().getFullYear()} {clinic.name}, {clinic.city}</p>
       <p>Details you type in the form go to us through WhatsApp. This website does not store them.</p>
     </footer>
-    <a class="float" href={whatsapp}>WhatsApp</a>
+    <div class="floats"><a class="float call" href={tel} aria-label="Call us"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1l-2.2 2.2Z"/></svg></a><a class="float" href={whatsapp} aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" width="28" height="28" fill="#fff" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.25-1.38A9.9 9.9 0 1 0 12.04 2Zm0 18.1c-1.5 0-2.97-.4-4.25-1.16l-.3-.18-3.1.82.83-3.02-.2-.31A8.1 8.1 0 1 1 12.04 20.1Zm4.45-6.06c-.24-.12-1.44-.71-1.66-.79-.22-.08-.39-.12-.55.12-.16.24-.63.79-.77.95-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.55-1.32-.75-1.8-.2-.47-.4-.41-.55-.42h-.47c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.69 2.58 4.1 3.62.57.25 1.02.4 1.37.5.58.18 1.1.16 1.51.1.46-.07 1.44-.59 1.64-1.16.2-.57.2-1.06.14-1.16-.06-.1-.22-.16-.46-.28Z"/></svg></a></div>
 
     <script>
     const lines = [
@@ -276,6 +320,7 @@ if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   .tcard p { margin: 0; color: #475569; font-size: .95rem; }
   .ticon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; background: var(--mint); font-size: 1.3rem; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--ink); text-decoration: none; }
+  .logo { height: 56px; width: auto; flex: none; }
   .mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--teal); color: #fff; flex: none; }
   .links { display: flex; align-items: center; gap: 22px; }
   .links a { text-decoration: none; }
@@ -290,6 +335,29 @@ if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   .quals { display: inline-block; padding: 6px 14px; border-radius: 999px; background: var(--mint); color: var(--teal); font-weight: 700; }
   .facts { list-style: none; margin: 8px 0 18px; padding: 0; }
   .facts li { margin: 6px 0; }
+  .trust { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 18px 0 0; padding: 0; font-weight: 600; font-size: .95rem; color: var(--teal); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--ink); color: #fff; padding: 26px 6%; gap: 12px; text-align: center; }
+  .stats b { display: block; font-size: 1.9rem; line-height: 1.2; color: #7dd3fc; }
+  .stats span { font-size: .9rem; opacity: .9; }
+  .docsec .doc { display: grid; grid-template-columns: 300px 1fr; gap: 40px; margin-top: 18px; align-items: start; }
+  .docside { text-align: center; padding: 28px 22px; border: 1px solid var(--line); border-radius: 20px; background: #fff; box-shadow: 0 12px 30px rgba(18,49,47,.08); position: sticky; top: 90px; }
+  .docside .avatar, .docside img { margin: 0 auto 16px; }
+  .docside h2 { margin-bottom: 8px; }
+  .role { margin: 10px 0 8px; color: #475569; font-size: .95rem; }
+  .docmain h3 { margin: 22px 0 8px; font-size: 1.1rem; color: var(--coral); }
+  .docmain h3:first-child { margin-top: 0; }
+  .docmain p { margin: 0 0 12px; }
+  .tl { list-style: none; margin: 0; padding: 0; border-left: 3px solid var(--mint); }
+  .tl li { padding: 6px 0 6px 16px; display: grid; }
+  .tl span { color: #475569; font-size: .95rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips span { padding: 7px 14px; border-radius: 999px; background: var(--mint); color: var(--teal); font-weight: 600; font-size: .92rem; }
+  .stars { color: #f59e0b; letter-spacing: 2px; }
+  .rating { font-size: 1.1rem; } .rating b { font-size: 1.6rem; }
+  .rname { margin: 10px 0 0; font-size: 1rem; }
+  .revbtns { margin-top: 26px; }
+  .flinks a { color: #bae6fd; }
+  .contact .btn { margin-top: 6px; }
   .lead { font-size: 1.15rem; max-width: 34rem; }
   .eyebrow { margin: 0 0 8px; color: var(--teal); font-weight: 700; }
   form { display: grid; gap: 12px; padding: 28px; border-radius: 20px; background: #fff; box-shadow: 0 16px 40px rgba(15, 107, 99, .15); scroll-margin-top: 90px; }
@@ -303,6 +371,13 @@ if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   article p { margin: 0; }
   .num { display: inline-block; margin-bottom: 14px; color: var(--coral); font-weight: 800; }
   .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin-top: 24px; align-items: start; }
+  @media (min-width: 1001px) {
+    .cards { grid-template-columns: repeat(6, 1fr); }
+    .cards .card { grid-column: span 2; }
+    .cards .card:last-child:nth-child(3n+1) { grid-column: 3 / span 2; }
+    .cards .card:nth-last-child(2):nth-child(3n+1) { grid-column: 2 / span 2; }
+    .cards .card:last-child:nth-child(3n+2) { grid-column: 4 / span 2; }
+  }
   .card { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: #f3f6fa; transition: transform .2s, box-shadow .2s; }
   .card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(18,49,47,.12); }
   .photo { position: relative; aspect-ratio: 16 / 10; background-size: cover; background-position: center; }
@@ -325,14 +400,19 @@ if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   .contact { display: grid; grid-template-columns: 1fr 1.6fr; gap: 32px; background: var(--mint); }
   iframe { width: 100%; min-height: 340px; border: 0; border-radius: 18px; }
   footer { padding: 32px 6% 90px; background: var(--ink); color: #fff; text-align: center; font-size: .9rem; }
-  .float { position: fixed; right: 18px; bottom: 18px; z-index: 3; padding: 12px 20px; border-radius: 999px; background: #0b7a3b; color: #fff; font-weight: 700; text-decoration: none; box-shadow: 0 8px 20px rgba(0,0,0,.25); }
+  .floats { position: fixed; right: 18px; bottom: 18px; z-index: 3; display: flex; gap: 10px; }
+  .float.call { background: var(--coral); }
+  .float { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #0b7a3b; color: #fff; font-weight: 700; text-decoration: none; box-shadow: 0 8px 20px rgba(0,0,0,.25); }
+  @media (max-width: 900px) { .stats { grid-template-columns: repeat(2, 1fr); } .docsec .doc { grid-template-columns: 1fr; } .docside { position: static; } }
   @media (max-width: 800px) {
     header, .contact { grid-template-columns: 1fr; padding-top: 40px; }
     .links a:not(.btn) { display: none; }
+    .logo { height: 44px; }
     .bname b { font-size: 1.2rem; } .bname small { font-size: .6rem; }
     .doctor { flex-direction: column; text-align: center; gap: 20px; }
     .doctor img, .avatar { width: 150px; height: 150px; font-size: 3rem; }
-    .float { padding: 9px 15px; font-size: .85rem; bottom: 12px; right: 12px; }
+    .floats { bottom: 12px; right: 12px; gap: 8px; }
+    .float { width: 50px; height: 50px; }
     section { padding: 48px 6%; }
   }
 </style>
