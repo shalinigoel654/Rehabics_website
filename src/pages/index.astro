@@ -4,7 +4,7 @@ const clinic = {
   name: "Rehabics Physiotherapy & Rehabilitation Clinic",
   city: "Meerut",
   address: "S-26/3 Sector 3 Jagriti Vihar near Community Hall, Meerut",
-  mapQuery: "28.955296002727906, 77.74481670355306", // "latitude,longitude" yahan paste karo
+  mapQuery: "28.955296002727906,77.74481670355306", // "latitude,longitude" yahan paste karo
   phone: "917618483365", // 91 + 10 digit number, bina space ke
   state: "Uttar Pradesh",
   pincode: "250004",
@@ -183,11 +183,17 @@ const keywords = "physiotherapy in Meerut, physiotherapist in Meerut, physiother
     {schemas.map((x) => <script is:inline type="application/ld+json" set:html={JSON.stringify(x)} />)}
   </head>
   <body>
-    <div class="topbar"><span>📍 {clinic.address}</span><a href={tel}>📞 +91 {clinic.phone.slice(2, 7)} {clinic.phone.slice(7)}</a></div>
+    <div class="topbar">
+      <span class="tb-addr"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg> {fullAddress}</span>
+      <span class="tb-phones">
+        <a href={tel}><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1l-2.2 2.2Z"/></svg> {fmt(clinic.phone)}</a>
+      </span>
+    </div>
     <nav>
       <a class="brand" href="#top"><img class="logo" src="/logo.png" alt="Rehabics logo" width="48" height="57" /><span class="bname"><b>Rehabics</b><small>Physiotherapy &amp; Rehabilitation Clinic</small></span></a>
       <div class="links">
         <a href="#services">Services</a>
+        <a href="#treatments">Treatments</a>
         <a href="#doctor">Doctor</a>
         <a href="#contact">Contact</a>
         <a class="btn small" href="#book">Book visit</a>
@@ -319,7 +325,7 @@ const keywords = "physiotherapy in Meerut, physiotherapist in Meerut, physiother
     </section>
 
     <footer>
-      <p class="flinks"><a href="#services">Services</a> · <a href="#doctor">Doctor</a> · <a href={clinic.googleProfile}>Google</a> · <a href="#contact">Contact</a></p>
+      <p class="flinks"><a href="#services">Services</a> · <a href="#treatments">Treatments</a> · <a href="#doctor">Doctor</a> · <a href={clinic.googleProfile}>Google</a> · <a href="#contact">Contact</a></p>
       <p class="areas-foot">Physiotherapy in {areas.join(" · ")}, {clinic.state}</p>
       <p>© {new Date().getFullYear()} {clinic.name}, {clinic.city}</p>
       <p>Details you type in the form go to us through WhatsApp. This website does not store them.</p>
@@ -371,8 +377,11 @@ if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   h1 { font-size: clamp(2rem, 4.4vw, 3.4rem); font-weight: 800; letter-spacing: -.5px; }
   .h1a { display: block; }
   h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); }
-  .topbar { display: flex; justify-content: space-between; gap: 12px; padding: 6px 6%; background: var(--ink); color: #fff; font-size: .85rem; }
-  .topbar a { color: #fff; white-space: nowrap; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px 24px; padding: 9px 6%; background: linear-gradient(90deg, #0c2523, var(--ink)); color: #d6e4e2; font-size: .86rem; letter-spacing: .2px; }
+  .topbar svg { vertical-align: -3px; color: #7dd3fc; margin-right: 4px; }
+  .tb-phones { display: flex; gap: 22px; }
+  .tb-phones a { color: #fff; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .tb-phones a:hover { color: #7dd3fc; }
   nav { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 6%; background: #fff; border-bottom: 1px solid var(--line); }
   .bname { display: flex; flex-direction: column; line-height: 1.1; }
   .bname b { font-size: 1.45rem; font-weight: 800; letter-spacing: -.3px; color: var(--coral); }
@@ -489,6 +498,8 @@ if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   @media (max-width: 800px) {
     header, .contact { grid-template-columns: 1fr; padding-top: 40px; }
     .links a:not(.btn) { display: none; }
+    .topbar { flex-direction: column; align-items: flex-start; padding: 8px 6%; font-size: .8rem; }
+    .tb-phones { gap: 16px; }
     .logo { height: 44px; }
     .bname b { font-size: 1.2rem; } .bname small { font-size: .6rem; }
     .doctor { flex-direction: column; text-align: center; gap: 20px; }
