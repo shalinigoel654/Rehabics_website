@@ -9,7 +9,7 @@ const clinic = {
   state: "Uttar Pradesh",
   pincode: "250004",
   phone2: "918392869092", // dusra number, 91 + 10 digit
-  siteUrl: "", // website live hone ke baad poora link, jaise "https://rehabics.in" (aakhir mein / nahi)
+  siteUrl: "https://rehabics-physio.netlify.app", // website live hone ke baad poora link, jaise "https://rehabics.in" (aakhir mein / nahi)
   // [din (dikhne wala), samay (dikhne wala), din (Google ke liye), khulne ka samay, band hone ka samay]
   timings: [
     ["Sunday to Tuesday", "9:00 AM – 6:00 PM", ["Sunday", "Monday", "Tuesday"], "09:00", "18:00"],
@@ -190,7 +190,7 @@ const keywords = "physiotherapy in Meerut, physiotherapist in Meerut, physiother
       </span>
     </div>
     <nav>
-      <a class="brand" href="#top"><img class="logo" src="/logo.png" alt="Rehabics logo" width="48" height="57" /><span class="bname"><b>Rehabics</b><small>Physiotherapy &amp; Rehabilitation Clinic</small></span></a>
+      <a class="brand" href="#top"><img class="logo" src="/logo.png" alt="Rehabics logo" width="118" height="140" fetchpriority="high" /><span class="bname"><b>Rehabics</b><small>Physiotherapy &amp; Rehabilitation Clinic</small></span></a>
       <div class="links">
         <a href="#services">Services</a>
         <a href="#treatments">Treatments</a>
@@ -238,7 +238,8 @@ const keywords = "physiotherapy in Meerut, physiotherapist in Meerut, physiother
       <div class="cards">
         {services.map(([name, text, photo, icon, more]) => (
           <div class="card">
-            <div class="photo" role="img" aria-label={name} style={`background-image: url('/services/${photo}'), linear-gradient(135deg, #bfdbfe, #e8f5f1)`}>
+            <div class="photo">
+              <img src={`/services/${photo}`} alt={name} width="900" height="563" loading="lazy" decoding="async" />
               <span class="icon" aria-hidden="true">{icon}</span>
             </div>
             <div class="body">
@@ -470,7 +471,8 @@ if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   }
   .card { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: #f3f6fa; transition: transform .2s, box-shadow .2s; }
   .card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(18,49,47,.12); }
-  .photo { position: relative; aspect-ratio: 16 / 10; background-size: cover; background-position: center; }
+  .photo { position: relative; aspect-ratio: 16 / 10; background: linear-gradient(135deg, #bfdbfe, #e8f5f1); overflow: hidden; }
+  .photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
   .icon { position: absolute; top: 14px; left: 14px; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #fff; font-size: 1.3rem; box-shadow: 0 4px 12px rgba(0,0,0,.15); }
   .body { padding: 20px; }
   .body p { margin: 0 0 12px; color: #475569; }
@@ -498,8 +500,7 @@ if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   @media (max-width: 800px) {
     header, .contact { grid-template-columns: 1fr; padding-top: 40px; }
     .links a:not(.btn) { display: none; }
-    .topbar { flex-direction: column; align-items: flex-start; padding: 8px 6%; font-size: .8rem; }
-    .tb-phones { gap: 16px; }
+    .topbar { display: none; }
     .logo { height: 44px; }
     .bname b { font-size: 1.2rem; } .bname small { font-size: .6rem; }
     .doctor { flex-direction: column; text-align: center; gap: 20px; }
